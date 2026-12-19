@@ -1,0 +1,206 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Nexora student, instructor, or admin profile and learning preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Full display name of the learner." },
+        "username": { "type": "string", "description": "Unique handle chosen by the learner." },
+        "email": { "type": "string", "format": "email", "description": "Google account email address (PII, owner/admin only)." },
+        "bio": { "type": "string", "description": "Short learner or instructor biography." },
+        "role": { "type": "string", "enum": ["STUDENT", "INSTRUCTOR", "ADMIN"], "description": "Platform role; non-admin users can only initialize as STUDENT." },
+        "planTier": { "type": "string", "enum": ["FREE", "PRO", "PREMIUM"], "description": "Active Nexora subscription tier." },
+        "preferredLanguage": { "type": "string", "enum": ["English", "Urdu", "Hindi"], "description": "Preferred Nexora AI Tutor language." },
+        "darkModeEnabled": { "type": "boolean", "description": "UI dark theme preference." },
+        "bookmarkedCourseIds": { "type": "array", "description": "Saved/bookmarked course identifiers (max 50)." },
+        "aiPromptCount": { "type": "integer", "description": "Total AI Tutor prompts sent by this student." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "username", "role", "planTier", "preferredLanguage", "darkModeEnabled", "bookmarkedCourseIds", "aiPromptCount", "createdAt", "updatedAt"]
+    },
+    "Enrollment": {
+      "title": "Enrollment",
+      "description": "Tracks a student's enrollment and lesson completion progress in a course.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "courseTitle": { "type": "string" },
+        "category": { "type": "string" },
+        "completedLessonIds": { "type": "array" },
+        "totalLessons": { "type": "integer" },
+        "progressPercent": { "type": "integer" },
+        "enrolledAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["courseId", "courseTitle", "category", "completedLessonIds", "totalLessons", "progressPercent", "enrolledAt", "updatedAt"]
+    },
+    "QuizResult": {
+      "title": "QuizResult",
+      "description": "Completed examination attempt and grading summary.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "courseTitle": { "type": "string" },
+        "quizTitle": { "type": "string" },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "percent": { "type": "integer" },
+        "passed": { "type": "boolean" },
+        "durationSeconds": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["courseId", "courseTitle", "quizTitle", "score", "totalQuestions", "percent", "passed", "durationSeconds", "createdAt"]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Verified Nexora completion certificate awarded to a student.",
+      "type": "object",
+      "properties": {
+        "certificateCode": { "type": "string" },
+        "studentName": { "type": "string" },
+        "courseId": { "type": "string" },
+        "courseTitle": { "type": "string" },
+        "instructorName": { "type": "string" },
+        "completionDateLabel": { "type": "string" },
+        "issuedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["certificateCode", "studentName", "courseId", "courseTitle", "instructorName", "completionDateLabel", "issuedAt"]
+    },
+    "CertificateVerification": {
+      "title": "CertificateVerification",
+      "description": "Non-PII certificate lookup document keyed by certificateCode for single-document verification.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "certificateCode": { "type": "string" },
+        "studentName": { "type": "string" },
+        "courseTitle": { "type": "string" },
+        "completionDateLabel": { "type": "string" },
+        "issuedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["ownerId", "certificateCode", "studentName", "courseTitle", "completionDateLabel", "issuedAt"]
+    },
+    "AiConversation": {
+      "title": "AiConversation",
+      "description": "Nexora AI Tutor conversation thread metadata.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "language": { "type": "string", "enum": ["English", "Urdu", "Hindi"] },
+        "subject": { "type": "string" },
+        "courseContextTitle": { "type": "string" },
+        "lastMessagePreview": { "type": "string" },
+        "messageCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["title", "language", "subject", "lastMessagePreview", "messageCount", "createdAt", "updatedAt"]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "Individual user or AI Tutor message inside an AI conversation.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "text": { "type": "string" },
+        "language": { "type": "string", "enum": ["English", "Urdu", "Hindi"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["role", "text", "language", "createdAt"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "In-app notification for student milestones and announcements.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["title", "body", "category", "read", "createdAt"]
+    },
+    "CourseDoc": {
+      "title": "CourseDoc",
+      "description": "Instructor-authored course published on Nexora Technologies.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"] },
+        "durationLabel": { "type": "string" },
+        "lessonCount": { "type": "integer" },
+        "approvalStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "objectives": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["authorId", "authorName", "title", "description", "category", "difficulty", "durationLabel", "lessonCount", "approvalStatus", "objectives", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Contact and support inquiry submitted by a signed-in user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderEmail": { "type": "string", "format": "email" },
+        "topic": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "RESOLVED"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "senderName", "senderEmail", "topic", "message", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user profile and learning settings isolated by Auth UID."
+    },
+    "/users/{userId}/enrollments/{courseId}": {
+      "schema": { "$ref": "#/entities/Enrollment" },
+      "description": "Course enrollment and lesson completion records per user."
+    },
+    "/users/{userId}/quizResults/{resultId}": {
+      "schema": { "$ref": "#/entities/QuizResult" },
+      "description": "Quiz and examination grading history per user."
+    },
+    "/users/{userId}/certificates/{certId}": {
+      "schema": { "$ref": "#/entities/Certificate" },
+      "description": "Issued completion certificates per user."
+    },
+    "/certificateRegistry/{certCode}": {
+      "schema": { "$ref": "#/entities/CertificateVerification" },
+      "description": "Single-document certificate verification lookup keyed by certificateCode."
+    },
+    "/users/{userId}/aiConversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/AiConversation" },
+      "description": "Saved Nexora AI Tutor conversation threads per user."
+    },
+    "/users/{userId}/aiConversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AiMessage" },
+      "description": "Individual messages inside an AI Tutor conversation."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/UserNotification" },
+      "description": "Student notification inbox per user."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/CourseDoc" },
+      "description": "Instructor-authored courses with admin approval workflow."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "User contact and support form submissions."
+    }
+  }
+}

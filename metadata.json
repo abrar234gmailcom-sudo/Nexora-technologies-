@@ -1,0 +1,6 @@
+{
+  "name": "Nexora",
+  "description": "AI-powered online learning platform with Nexora AI Tutor, interactive courses, video lessons, quizzes, certificates, and role dashboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
